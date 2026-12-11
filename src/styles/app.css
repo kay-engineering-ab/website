@@ -1,5 +1,143 @@
 @import "tailwindcss";
 
+/* Brand type: Space Grotesk (Light 300, Regular 400, Bold 700) + Space Mono. */
+@import "@fontsource/space-grotesk/300.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/space-mono/400.css";
+
+/*
+ * Tokens from the KAY Engineering brand guidelines (Figma: Brand Guidelines).
+ * Two warm neutrals instead of pure black and white, no accent colour:
+ * contrast comes from weight and the grid.
+ */
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --color-background: #fbfaf7;
+  --color-off-white: #f4f0e8;
+  --color-warm-black: #1b1916;
+  --color-dark-gray: #5f594f;
+  --color-light-gray: #b9b2a6;
+  /* Ghost squares: the logo colour at 14% opacity on each background. */
+  --color-ghost: #d6d2cb;
+  --color-ghost-dark: #393733;
+
+  /* Semantic aliases: the guidelines' dark version (warm black ground). */
+  /* Deeper than the brand's warm black (#1b1916), same warm hue. */
+  --color-bg: #0f0e0c;
+  --color-fg: var(--color-off-white);
+  --color-muted: var(--color-light-gray);
+  --color-rule: var(--color-ghost-dark);
+  /* Same amber as konstantinay.com's dark mode, to tie the two sites together. */
+  --color-link: oklch(82% 0.14 55);
+  --color-link-hover: oklch(92% 0.1 55);
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+  /* Off-white (#f4f0e8) squares; SVG so the dots stay crisp and square. */
+  --pixel-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%23f4f0e8' fill-opacity='0.09'/%3E%3C/svg%3E");
+  --pixel-grid-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%23f4f0e8' fill-opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* Brighter grid that follows the cursor (see CursorSpotlight.tsx). */
+#cursor-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: var(--pixel-grid-strong);
+  background-size: 24px 24px;
+  transition: opacity 240ms ease;
+  will-change: mask-image;
+  mask-image: radial-gradient(
+    circle 160px at var(--mx, 50%) var(--my, 50%),
+    black 0%,
+    rgba(0, 0, 0, 0.6) 60%,
+    transparent 100%
+  );
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  #cursor-spotlight {
+    display: none;
+  }
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* Pixel grid: 2px off-white squares every 24px, echoing the grid logo. */
+  background-image: var(--pixel-grid);
+  background-size: 24px 24px;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-off-white);
+  color: var(--color-warm-black);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/*
+ * Entrance animations.
+ * The element's REST state is fully visible, so no-JS / pre-paint / crawler
+ * snapshots all show readable text. The keyframe runs once on load and only
+ * adds the "from invisible" intro — it never holds an invisible final state.
+ */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fade-up-0 {
+  animation-delay: 50ms;
+}
+.fade-up-1 {
+  animation-delay: 130ms;
+}
+.fade-up-2 {
+  animation-delay: 210ms;
+}
+.fade-up-3 {
+  animation-delay: 290ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat every animation/transition rule */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must beat every animation/transition rule */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must beat every animation/transition rule */
+    transition-duration: 0.01ms !important;
+  }
+  .fade-up {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
